@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Árbol de Decisiones Interactivo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .decision-tree-section {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #3498db;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .section-title i {
+            font-size: 1.8rem;
+        }
+        
+        .tree-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 400px;
+            overflow-x: auto;
+            padding: 20px;
+        }
+        
+        .tree {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .tree-node {
+            background-color: #fff;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin: 10px;
+            width: 220px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tree-node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        .tree-node.root {
+            background-color: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+        
+        .tree-node.option {
+            background-color: #f8f9fa;
+            border-color: #2ecc71;
+        }
+        
+        .tree-node.result {
+            background-color: #fff9e6;
+            border-color: #f39c12;
+        }
+        
+        .node-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .node-content {
+            font-size: 0.95rem;
+            color: #555;
+        }
+        
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .connectors {
+            position: absolute;
+            top: -30px;
+            width: 100%;
+            height: 30px;
+        }
+        
+        .connector {
+            position: absolute;
+            height: 30px;
+            width: 2px;
+            background-color: #3498db;
+            top: -30px;
+        }
+        
+        .connector.horizontal {
+            width: 100px;
+            height: 2px;
+            top: 0;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .decision-path {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .path-title {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .path-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .path-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .step-number {
+            background-color: #3498db;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .current-path {
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 15px;
+            background-color: #e8f4fc;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            padding: 20px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .tree-level {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tree-node {
+                width: 90%;
+                max-width: 300px;
+            }
+            
+            .connector.horizontal {
+                display: none;
+            }
+            
+            .connector {
+                display: none;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sitemap"></i> Árbol de Decisiones Interactivo</h1>
+            <p class="subtitle">Visualiza y navega por un modelo de decisiones paso a paso</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="decision-tree-section">
+                <div class="section-title">
+                    <i class="fas fa-project-diagram"></i>
+                    <h2>Modelo de Decisión: Elegir una Actividad para el Fin de Semana</h2>
+                </div>
+                
+                <div class="tree-container">
+                    <div class="tree" id="decisionTree">
+                        <!-- El árbol se generará con JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play-circle"></i> Comenzar Decisión
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reiniciar
+                    </button>
+                    <button class="btn btn-success" id="exampleBtn">
+                        <i class="fas fa-question-circle"></i> Ver Ejemplo Completo
+                    </button>
+                </div>
+            </section>
+            
+            <section class="decision-path">
+                <h3 class="path-title">Tu Camino de Decisión</h3>
+                <div class="path-steps" id="decisionPath">
+                    <!-- Los pasos se agregarán con JavaScript -->
+                    <div class="path-step empty-path">
+                        <div class="step-number">?</div>
+                        <div>Haz clic en "Comenzar Decisión" para iniciar</div>
+                    </div>
+                </div>
+                
+                <div class="current-path" id="currentDecision">
+                    Esperando tu primera decisión...
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Modelo de Árbol de Decisiones Interactivo &copy; 2023</p>
+            <p>Este modelo ilustra cómo funciona un árbol de decisiones para elegir actividades de fin de semana.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Definición del árbol de decisiones
+        const decisionTree = {
+            id: 1,
+            question: "¿Cómo está el clima este fin de semana?",
+            type: "root",
+            options: [
+                {
+                    id: 2,
+                    choice: "Soleado",
+                    next: {
+                        question: "¿Te gustan las actividades al aire libre?",
+                        type: "option",
+                        options: [
+                            {
+                                id: 3,
+                                choice: "Sí",
+                                next: {
+                                    question: "¿Prefieres playa o montaña?",
+                                    type: "option",
+                                    options: [
+                                        {
+                                            id: 4,
+                                            choice: "Playa",
+                                            result: "Ve a la playa. No olvides protector solar y una toalla.",
+                                            type: "result"
+                                        },
+                                        {
+                                            id: 5,
+                                            choice: "Montaña",
+                                            result: "Haz una caminata en la montaña. Lleva calzado adecuado y agua.",
+                                            type: "result"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                id: 6,
+                                choice: "No",
+                                result: "Organiza un picnic en el parque con amigos. Lleva comida y juegos de mesa.",
+                                type: "result"
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 7,
+                    choice: "Lluvioso",
+                    next: {
+                        question: "¿Prefieres actividades en casa o fuera?",
+                        type: "option",
+                        options: [
+                            {
+                                id: 8,
+                                choice: "En casa",
+                                next: {
+                                    question: "¿Solo o con compañía?",
+                                    type: "option",
+                                    options: [
+                                        {
+                                            id: 9,
+                                            choice: "Solo",
+                                            result: "Maratón de películas con tus favoritas. Prepara palomitas.",
+                                            type: "result"
+                                        },
+                                        {
+                                            id: 10,
+                                            choice: "Con compañía",
+                                            result: "Noche de juegos de mesa con amigos. Pide pizza.",
+                                            type: "result"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                id: 11,
+                                choice: "Fuera de casa",
+                                result: "Visita un museo o galería de arte. Aprovecha el día cultural.",
+                                type: "result"
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 12,
+                    choice: "Nublado",
+                    next: {
+                        question: "¿Tienes energía para algo activo?",
+                        type: "option",
+                        options: [
+                            {
+                                id: 13,
+                                choice: "Sí",
+                                result: "Ve a dar un paseo en bicicleta por la ciudad. Explora nuevos lugares.",
+                                type: "result"
+                            },
+                            {
+                                id: 14,
+                                choice: "No",
+                                next: {
+                                    question: "¿Quieres aprender algo nuevo?",
+                                    type: "option",
+                                    options: [
+                                        {
+                                            id: 15,
+                                            choice: "Sí",
+                                            result: "Toma un taller de cocina o arte. Desarrolla una nueva habilidad.",
+                                            type: "result"
+                                        },
+                                        {
+                                            id: 16,
+                                            choice: "No",
+                                            result: "Lee un buen libro en una cafetería acogedora. Disfruta un café.",
+                                            type: "result"
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        };
+
+        // Variables de estado
+        let currentStep = decisionTree;
+        let decisionPath = [];
+        let isDecisionComplete = false;
+
+        // Elementos del DOM
+        const treeContainer = document.getElementById('decisionTree');
+        const decisionPathContainer = document.getElementById('decisionPath');
+        const currentDecisionElement = document.getElementById('currentDecision');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const exampleBtn = document.getElementById('exampleBtn');
+
+        // Función para renderizar el árbol
+        function renderTree() {
+            treeContainer.innerHTML = '';
+            
+            // Si no hay decisión en curso, mostrar el árbol completo
+            if (!currentStep || currentStep.type === 'root') {
+                renderFullTree(decisionTree, treeContainer);
+            } else {
+                // Mostrar solo el camino actual
+                renderCurrentPath();
+            }
+        }
+
+        // Función para renderizar el árbol completo
+        function renderFullTree(node, container, level = 0) {
+            // Crear nivel del árbol
+            const levelDiv = document.createElement('div');
+            levelDiv.className = 'tree-level';
+            
+            // Crear nodo
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = `tree-node ${node.type}`;
+            nodeDiv.dataset.id = node.id;
+            
+            // Contenido del nodo
+            nodeDiv.innerHTML = `
+                <div class="node-title">${node.question || 'Resultado'}</div>
+                <div class="node-content">${node.result || 'Haz una selección'}</div>
+            `;
+            
+            // Si es un nodo de opción (no resultado), hacerlo clickeable
+            if (node.type !== 'result') {
+                nodeDiv.style.cursor = 'pointer';
+                nodeDiv.addEventListener('click', () => handleNodeClick(node));
+            }
+            
+            levelDiv.appendChild(nodeDiv);
+            container.appendChild(levelDiv);
+            
+            // Si hay opciones, renderizarlas en el siguiente nivel
+            if (node.options) {
+                node.options.forEach(option => {
+                    // Renderizar la opción
+                    const optionLevelDiv = document.createElement('div');
+                    optionLevelDiv.className = 'tree-level';
+                    
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'tree-node option';
+                    optionDiv.dataset.id = option.id;
+                    
+                    optionDiv.innerHTML = `
+                        <div class="node-title">Opción</div>
+                        <div class="node-content">${option.choice}</div>
+                    `;
+                    
+                    optionDiv.style.cursor = 'pointer';
+                    optionDiv.addEventListener('click', () => handleOptionClick(option));
+                    
+                    optionLevelDiv.appendChild(optionDiv);
+                    container.appendChild(optionLevelDiv);
+                    
+                    // Renderizar el siguiente nodo si existe
+                    if (option.next) {
+                        renderFullTree(option.next, container, level + 1);
+                    } else if (option.result) {
+                        // Si es un resultado directo
+                        const resultLevelDiv = document.createElement('div');
+                        resultLevelDiv.className = 'tree-level';
+                        
+                        const resultDiv = document.createElement('div');
+                        resultDiv.className = 'tree-node result';
+                        resultDiv.dataset.id = option.id + 100;
+                        
+                        resultDiv.innerHTML = `
+                            <div class="node-title">Resultado</div>
+                            <div class="node-content">${option.result}</div>
+                        `;
+                        
+                        resultLevelDiv.appendChild(resultDiv);
+                        container.appendChild(resultLevelDiv);
+                    }
+                });
+            }
+        }
+
+        // Función para renderizar solo el camino actual
+        function renderCurrentPath() {
+            treeContainer.innerHTML = '';
+            
+            // Renderizar el nodo raíz
+            const rootLevel = document.createElement('div');
+            rootLevel.className = 'tree-level';
+            
+            const rootNode = document.createElement('div');
+            rootNode.className = 'tree-node root';
+            rootNode.innerHTML = `
+                <div class="node-title">${decisionTree.question}</div>
+                <div class="node-content">Punto de partida</div>
+            `;
+            
+            rootLevel.appendChild(rootNode);
+            treeContainer.appendChild(rootLevel);
+            
+            // Renderizar el camino tomado
+            let currentNode = decisionTree;
+            let stepIndex = 0;
+            
+            while (stepIndex < decisionPath.length) {
+                const pathStep = decisionPath[stepIndex];
+                
+                // Encontrar la opción seleccionada
+                const selectedOption = currentNode.options.find(opt => opt.id === pathStep.optionId);
+                
+                if (selectedOption) {
+                    // Renderizar la opción seleccionada
+                    const optionLevel = document.createElement('div');
+                    optionLevel.className = 'tree-level';
+                    
+                    const optionNode = document.createElement('div');
+                    optionNode.className = 'tree-node option';
+                    optionNode.innerHTML = `
+                        <div class="node-title">Tu elección</div>
+                        <div class="node-content">${selectedOption.choice}</div>
+                    `;
+                    
+                    optionLevel.appendChild(optionNode);
+                    treeContainer.appendChild(optionLevel);
+                    
+                    // Si hay un siguiente nodo, renderizarlo
+                    if (selectedOption.next) {
+                        const nextLevel = document.createElement('div');
+                        nextLevel.className = 'tree-level';
+                        
+                        const nextNode = document.createElement('div');
+                        nextNode.className = `tree-node ${selectedOption.next.type}`;
+                        nextNode.innerHTML = `
+                            <div class="node-title">${selectedOption.next.question || 'Resultado'}</div>
+                            <div class="node-content">${selectedOption.next.result || 'Siguiente decisión'}</div>
+                        `;
+                        
+                        nextLevel.appendChild(nextNode);
+                        treeContainer.appendChild(nextLevel);
+                        
+                        currentNode = selectedOption.next;
+                    } else if (selectedOption.result) {
+                        // Si es un resultado
+                        const resultLevel = document.createElement('div');
+                        resultLevel.className = 'tree-level';
+                        
+                        const resultNode = document.createElement('div');
+                        resultNode.className = 'tree-node result';
+                        resultNode.innerHTML = `
+                            <div class="node-title">Resultado Final</div>
+                            <div class="node-content">${selectedOption.result}</div>
+                        `;
+                        
+                        resultLevel.appendChild(resultNode);
+                        treeContainer.appendChild(resultLevel);
+                    }
+                }
+                
+                stepIndex++;
+            }
+        }
+
+        // Función para actualizar el camino de decisión mostrado
+        function updateDecisionPath() {
+            decisionPathContainer.innerHTML = '';
+            
+            if (decisionPath.length === 0) {
+                decisionPathContainer.innerHTML = `
+                    <div class="path-step empty-path">
+                        <div class="step-number">?</div>
+                        <div>Haz clic en "Comenzar Decisión" para iniciar</div>
+                    </div>
+                `;
+                currentDecisionElement.textContent = "Esperando tu primera decisión...";
+                return;
+            }
+            
+            // Mostrar cada paso del camino
+            decisionPath.forEach((step, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'path-step';
+                
+                stepDiv.innerHTML = `
+                    <div class="step-number">${index + 1}</div>
+                    <div><strong>${step.question}</strong> → Elegiste: <em>${step.choice}</em></div>
+                `;
+                
+                decisionPathContainer.appendChild(stepDiv);
+            });
+            
+            // Mostrar la decisión actual
+            if (isDecisionComplete) {
+                currentDecisionElement.innerHTML = `<i class="fas fa-flag-checkered"></i> <strong>Decisión completa:</strong> ${currentStep.result}`;
+            } else {
+                currentDecisionElement.innerHTML = `<i class="fas fa-question-circle"></i> <strong>Decisión actual:</strong> ${currentStep.question}`;
+            }
+        }
+
+        // Manejo de clic en un nodo (para comenzar o continuar)
+        function handleNodeClick(node) {
+            if (isDecisionComplete) return;
+            
+            currentStep = node;
+            updateDecisionPath();
+            renderTree();
+        }
+
+        // Manejo de clic en una opción
+        function handleOptionClick(option) {
+            if (isDecisionComplete) return;
+            
+            // Registrar el paso en el camino
+            decisionPath.push({
+                question: currentStep.question,
+                choice: option.choice,
+                optionId: option.id
+            });
+            
+            // Si la opción lleva a un resultado
+            if (option.result) {
+                currentStep = { result: option.result, type: 'result' };
+                isDecisionComplete = true;
+            } 
+            // Si la opción lleva a otra decisión
+            else if (option.next) {
+                currentStep = option.next;
+            }
+            
+            updateDecisionPath();
+            renderTree();
+        }
+
+        // Función para comenzar una nueva decisión
+        function startDecision() {
+            currentStep = decisionTree;
+            decisionPath = [];
+            isDecisionComplete = false;
+            updateDecisionPath();
+            renderTree();
+            
+            // Actualizar texto del botón
+            startBtn.innerHTML = '<i class="fas fa-forward"></i> Continuar Decisión';
+            startBtn.disabled = true;
+            setTimeout(() => {
+                startBtn.disabled = false;
+            }, 500);
+        }
+
+        // Función para reiniciar completamente
+        function resetDecision() {
+            currentStep = null;
+            decisionPath = [];
+            isDecisionComplete = false;
+            updateDecisionPath();
+            renderTree();
+            
+            // Restaurar texto del botón
+            startBtn.innerHTML = '<i class="fas fa-play-circle"></i> Comenzar Decisión';
+        }
+
+        // Función para mostrar un ejemplo completo
+        function showExample() {
+            resetDecision();
+            
+            // Simular un camino de decisión completo
+            setTimeout(() => {
+                startDecision();
+                
+                // Primer paso: Clima soleado
+                setTimeout(() => {
+                    const sunnyOption = decisionTree.options.find(opt => opt.choice === "Soleado");
+                    handleOptionClick(sunnyOption);
+                    
+                    // Segundo paso: Sí, actividades al aire libre
+                    setTimeout(() => {
+                        const outdoorOption = sunnyOption.next.options.find(opt => opt.choice === "Sí");
+                        handleOptionClick(outdoorOption);
+                        
+                        // Tercer paso: Prefiere playa
+                        setTimeout(() => {
+                            const beachOption = outdoorOption.next.options.find(opt => opt.choice === "Playa");
+                            handleOptionClick(beachOption);
+                        }, 800);
+                    }, 800);
+                }, 800);
+            }, 500);
+        }
+
+        // Inicializar eventos
+        startBtn.addEventListener('click', startDecision);
+        resetBtn.addEventListener('click', resetDecision);
+        exampleBtn.addEventListener('click', showExample);
+
+        // Inicializar la visualizacióN
+        renderTree();
+        updateDecisionPath();
+    </script>
+</body>
+</html>
